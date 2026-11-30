@@ -147,8 +147,13 @@ Ali, `L` ou um toque no botão de baixo mede quantos inimigos o aparelho aguenta
 - Os inimigos agem em grupo: a parede bloqueia a visão, quem perde o jogador vai
   até o último lugar onde o viu, quem vê ou apanha chama os vizinhos, cada um
   chega por um lado e só 2 atacam ao mesmo tempo. Os outros rondam perto.
-- Vencer o Trono encerra a run com a tela de vitória, o total de tentativas
-  e o tempo. O jogo pede um nome e manda o resultado para o ranking do site.
+- Vencer o Trono mostra a tela de vitória, o total de tentativas e o tempo. O jogo
+  pede um nome e manda o resultado para o ranking do site.
+- **Ciclos** (`ciclo_endurecer`, em `scripts/scr_mapa`): depois do Trono, dá para
+  **seguir para o Ciclo 2** (até o 3) em vez de voltar ao menu. As mesmas fases, com
+  inimigos mais fortes e mais rápidos, outro arranjo em cada sala e os Caídos de volta.
+  Técnicas, arma e Fúria ficam; a vida, as curas e os baús voltam. Morrer no Ciclo 2
+  ou 3 encerra a jornada. Ranking, recorde e estatísticas contam só o Ciclo 1.
 
 ## História, clima, som e opções
 
@@ -247,6 +252,7 @@ roda 3 runs em velocidade acelerada, sem som e em janela, e termina com `OK` ou
 | `-horda` | joga as 3 ondas da sala de teste e depois mede o limite do aparelho a 60 fps (rodar com `-Runs 1`) |
 | `-desatento 40` | ignora 40% dos avisos, como um jogador distraído |
 | `-diag` | registra as decisões do robô a cada segundo |
+| `-ciclos` | depois do Trono segue para o Ciclo 2 e joga até vencê-lo (soma `ciclos=N` no resumo; 2 runs cabem no limite de 40 min do jogo: `-Runs 2`) |
 | `-toque` | joga pelos controles de toque, com dedos de mentira, e reprova se o direcional não andar para onde o robô mandou (soma `toque=1` no resumo) |
 | `-desafio` | joga o desafio do dia; com `-api`, testa o ranking dele |
 | `-api URL` | liga a rede e manda os eventos para essa API (teste local; sem isso o robô não envia nada) |

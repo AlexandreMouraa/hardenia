@@ -52,7 +52,10 @@ Dark Souls (punição justa, leitura de padrão) e Hollow Knight (precisão de m
 4. Depois do duelo, abrir o baú e escolher **uma das técnicas oferecidas**, se ainda houver técnicas para aprender.
 5. Com o duelo vencido e a escolha do baú resolvida, o portão abre. O caminho entre as fases mostra onde o guerreiro está.
 6. Morrer zera a run: volta às Ruínas, com vida cheia, e as tentativas sobem.
-7. Vencer o Rei Morto encerra a run, com tentativas e tempo no ranking do site.
+7. Vencer o Rei Morto conta a vitória, com tentativas e tempo no ranking do site.
+8. Depois do Trono, o jogador escolhe voltar ao menu ou **seguir para o Ciclo 2** (até o 3): as mesmas
+   fases, mais duras e com outros arranjos; os Caídos voltam. Técnicas, arma e Fúria ficam, a vida enche.
+   Morrer num ciclo depois do primeiro encerra a jornada. O ranking conta só o Ciclo 1.
 
 ## Estrutura da run
 
@@ -116,7 +119,8 @@ aprovação do grupo (issue #100).
 - Sprites 2D em pixel art (créditos em `docs/CREDITOS_ASSETS.md`), clima por fase
   (escuridão com luz, cinza, neve, fagulhas), cartas e árvore com brilho e animação.
 - Música por fase, som de fundo e voz para cada tipo de inimigo (ao notar, antes do
-  golpe e ao morrer).
+  golpe e ao morrer), e sons próprios para baú, portão, técnica ganha (no tom do Caído
+  que ensinou), Fúria, fases do rei, vitória e cada técnica.
 - O site tem o jogo, o ranking ao vivo, o mapa de mortes, as novidades de cada versão
   e um formulário de opinião.
 
@@ -125,6 +129,6 @@ aprovação do grupo (issue #100).
 - Nomes definitivos das fases e do chefe, e créditos da equipe (#13).
 - Aprovação da história pelo grupo (#100).
 - Ajuste de dificuldade com quem jogou (#98).
-- Som próprio para eventos e técnicas (#97).
+- Força dos Ciclos 2 e 3 com quem jogou (#139).
 - Hordas e o limite de inimigos em tablet (#25).
 - Origem das músicas antigas do menu e do jogo (#99).
