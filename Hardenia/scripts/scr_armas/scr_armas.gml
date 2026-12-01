@@ -3,7 +3,7 @@
 // da para voltar atras. Perde na morte, como as tecnicas (run_zerar): nada passa de uma run para outra.
 // O Sapador nao larga arma: ele ja ensina as bombas.
 //
-// O desenho do heroi (40 x 48, do Woooly) tem a espada na mao. A arma aparece pelo arco do golpe (cor,
+// O desenho do heroi (40 x 48) tem a espada na mao. A arma aparece pelo arco do golpe (cor,
 // abertura e raio), pelo alcance, pelo som (tom) e pelo nome no HUD.
 //
 // Cada arma tem os numeros do golpe comum e do golpe forte (o ultimo do combo e o carregado):
