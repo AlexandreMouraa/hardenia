@@ -470,7 +470,8 @@ if (_p.venceu) {
     if (espera > 60 && espera mod 60 == 0) {
         log("ranking", _p.vitoria_estado + " posicao=" + string(_p.vitoria_posicao) + "/" + string(_p.vitoria_total) + " top=" + json_stringify(_p.vitoria_ranking));
         if (espera == 120 && vitorias <= 2) {
-            pedir_print("vitoria_ranking");
+            // o ranking com o ciclo (#143) sai sempre, mesmo depois do limite de prints
+            pedir_print("vitoria_ranking", global.ciclo > 1);
         }
         if (espera >= 180) {
             bot_enter = true;
