@@ -55,7 +55,7 @@ Dark Souls (punição justa, leitura de padrão) e Hollow Knight (precisão de m
 7. Vencer o Rei Morto conta a vitória, com tentativas e tempo no ranking do site.
 8. Depois do Trono, o jogador escolhe voltar ao menu ou **seguir para o Ciclo 2** (até o 3): as mesmas
    fases, mais duras e com outros arranjos; os Caídos voltam. Técnicas, arma e Fúria ficam, a vida enche.
-   Morrer num ciclo depois do primeiro encerra a jornada. O ranking conta só o Ciclo 1.
+   Morrer num ciclo depois do primeiro encerra a jornada. No ranking, quem chegou ao ciclo mais alto vem antes.
 
 ## Estrutura da run
 

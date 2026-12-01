@@ -450,9 +450,14 @@ if (_p.venceu) {
             pedir_print("vitoria", true);
         }
     }
-    // com rede (-api) a vitoria pede nome: digita antes do primeiro Enter
-    if (espera == 40 && _p.vitoria_estado == "nome") {
+    // com rede (-api) a vitoria pede nome: digita antes do primeiro Enter. No Ciclo 2 em diante o
+    // campo tem de vir com o nome da vitoria anterior (#143): o robo nao digita, so confere
+    if (espera == 40 && _p.vitoria_estado == "nome" && global.ciclo == 1) {
         keyboard_string = nome_robo;
+    }
+    // confere logo antes do Enter (60), quando o texto do final ja saiu e o campo ja abriu
+    if (espera == 59 && _p.vitoria_estado == "nome" && global.ciclo > 1 && _p.vitoria_nome != nome_robo) {
+        log("FALHA_nome_ciclo", "o campo veio com '" + _p.vitoria_nome + "'");
     }
     if (espera == 60 && _segue) {
         log("ciclo", "segue para o ciclo " + string(global.ciclo + 1));
@@ -466,7 +471,8 @@ if (_p.venceu) {
     if (espera > 60 && espera mod 60 == 0) {
         log("ranking", _p.vitoria_estado + " posicao=" + string(_p.vitoria_posicao) + "/" + string(_p.vitoria_total) + " top=" + json_stringify(_p.vitoria_ranking));
         if (espera == 120 && vitorias <= 2) {
-            pedir_print("vitoria_ranking");
+            // o ranking com o ciclo (#143) sai sempre, mesmo depois do limite de prints
+            pedir_print("vitoria_ranking", global.ciclo > 1);
         }
         if (espera >= 180) {
             bot_enter = true;

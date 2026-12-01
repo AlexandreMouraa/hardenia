@@ -23,6 +23,8 @@ global.sessao = md5_string_utf8(string(date_current_datetime()) + "|" + string(g
 
 // tempo da run em frames: pausa nao conta, e frame e o mesmo em PC lento ou rapido
 global.run_frames = 0;
+// ultimo nome mandado ao ranking: vencer o Ciclo 2 ou 3 ja abre o campo com ele
+global.ranking_nome = "";
 
 // o robo de teste (-autotest) nao suja o ranking, a nao ser com -api
 function rede_ativa() {

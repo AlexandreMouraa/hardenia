@@ -153,7 +153,9 @@ Ali, `L` ou um toque no botão de baixo mede quantos inimigos o aparelho aguenta
   **seguir para o Ciclo 2** (até o 3) em vez de voltar ao menu. As mesmas fases, com
   inimigos mais fortes e mais rápidos, outro arranjo em cada sala e os Caídos de volta.
   Técnicas, arma e Fúria ficam; a vida, as curas e os baús voltam. Morrer no Ciclo 2
-  ou 3 encerra a jornada. Ranking, recorde e estatísticas contam só o Ciclo 1.
+  ou 3 encerra a jornada. Cada ciclo vencido vai ao
+  ranking, com o nome já preenchido, e o ciclo mais alto vem antes (`RANKING_SQL`, na API).
+  Recorde local e estatísticas contam só o Ciclo 1.
 
 ## História, clima, som e opções
 

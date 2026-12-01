@@ -218,7 +218,7 @@
         var linha = corpo.insertRow();
         if (i === 0) linha.className = "ouro";
         celula(linha, (i + 1) + "º");
-        celula(linha, j.nome);
+        celula(linha, j.nome + (j.ciclo > 1 ? " · Ciclo " + j.ciclo : ""));
         celula(linha, j.tentativas + (j.tentativas === 1 ? " tentativa" : " tentativas"), "dir");
         celula(linha, tempo(j.tempo_ms), "dir");
       });
@@ -239,7 +239,7 @@
         var linha = corpo.insertRow();
         if (i === 0) linha.className = "ouro";
         celula(linha, (i + 1) + "º");
-        celula(linha, j.nome);
+        celula(linha, j.nome + (j.ciclo > 1 ? " · Ciclo " + j.ciclo : ""));
         celula(linha, j.tentativas + (j.tentativas === 1 ? " tentativa" : " tentativas"), "dir");
         celula(linha, tempo(j.tempo_ms), "dir");
       });
