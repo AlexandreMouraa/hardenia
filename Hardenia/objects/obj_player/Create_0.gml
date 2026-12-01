@@ -657,6 +657,7 @@ duelo_curou = false; // nas salas de duelo, a cura de limpar a sala ja veio ante
 vitoria_estado = "fim";
 vitoria_nome = "";
 vitoria_nome_recusado = false;
+vitoria_nome_preencher = false; // Ciclo 2 e 3: o campo do nome abre com global.ranking_nome
 vitoria_espera = 0;
 vitoria_posicao = 0;
 vitoria_total = 0;

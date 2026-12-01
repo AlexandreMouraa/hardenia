@@ -144,7 +144,8 @@ if (!venceu && room == sala_final() && instance_number(obj_enemy) == 0) {
     // campo ja vem com o nome da vitoria anterior: e so confirmar. O recorde local e so do Ciclo 1
     if (rede_ativa()) {
         vitoria_estado = "nome";
-        keyboard_string = (global.ciclo > 1) ? global.ranking_nome : "";
+        keyboard_string = "";
+        vitoria_nome_preencher = (global.ciclo > 1);
     }
     final_espera = 150;
     musica(snd_musica_final, 3000);
@@ -234,6 +235,11 @@ if (venceu) {
         exit;
     }
     if (vitoria_estado == "nome") {
+        // so aqui, depois do texto do final: o obj_final limpa o keyboard_string ao sair
+        if (vitoria_nome_preencher) {
+            vitoria_nome_preencher = false;
+            keyboard_string = global.ranking_nome;
+        }
         vitoria_nome = nome_filtrado(keyboard_string);
         keyboard_string = vitoria_nome;
         if (global.toque_ativo) {
