@@ -176,7 +176,10 @@ enviar_nome = function() {
         tentativas: global.tentativas,
         tempo_ms: frames_para_ms(global.run_frames),
         desafio: global.desafio ? global.desafio_dia : "",
+        // no ranking, ciclo mais alto vem antes (API, RANKING_SQL)
+        ciclo: global.ciclo,
     });
+    global.ranking_nome = _nome;
     vitoria_estado = "enviando";
     vitoria_nome_recusado = false;
     vitoria_espera = 0;

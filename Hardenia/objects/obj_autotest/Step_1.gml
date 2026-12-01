@@ -449,9 +449,16 @@ if (_p.venceu) {
             pedir_print("vitoria", true);
         }
     }
-    // com rede (-api) a vitoria pede nome: digita antes do primeiro Enter
+    // com rede (-api) a vitoria pede nome: digita antes do primeiro Enter. No Ciclo 2 em diante o
+    // campo tem de vir com o nome da vitoria anterior (#143): o robo nao digita, so confere
     if (espera == 40 && _p.vitoria_estado == "nome") {
-        keyboard_string = nome_robo;
+        if (global.ciclo > 1) {
+            if (_p.vitoria_nome != nome_robo) {
+                log("FALHA_nome_ciclo", "o campo veio com '" + _p.vitoria_nome + "'");
+            }
+        } else {
+            keyboard_string = nome_robo;
+        }
     }
     if (espera == 60 && _segue) {
         log("ciclo", "segue para o ciclo " + string(global.ciclo + 1));

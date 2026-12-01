@@ -327,7 +327,9 @@ if (is_dead) {
             draw_set_halign(fa_left);
             texto(_w / 2 - 170 * _esc, _ly, string(_i + 1) + ".  " + _linha.nome, _esc * 0.9, _esc * 0.9, 0);
             draw_set_halign(fa_right);
-            texto(_w / 2 + 170 * _esc, _ly, string(_linha.tentativas) + " tent.   " + tempo_texto(_linha.tempo_ms), _esc * 0.9, _esc * 0.9, 0);
+            // ciclo so aparece de 2 para cima; a API antiga nao manda o campo
+            var _ciclo = variable_struct_exists(_linha, "ciclo") ? _linha.ciclo : 1;
+            texto(_w / 2 + 170 * _esc, _ly, (_ciclo > 1 ? "C" + string(_ciclo) + "   " : "") + string(_linha.tentativas) + " tent.   " + tempo_texto(_linha.tempo_ms), _esc * 0.9, _esc * 0.9, 0);
         }
         draw_set_halign(fa_center);
     } else if (vitoria_estado == "falhou") {

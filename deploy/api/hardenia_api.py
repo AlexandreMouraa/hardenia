@@ -8,7 +8,8 @@ limite de requisicoes.
 
   GET  /api/saude
   GET  /api/ranking?limite=10            (com &desafio=hoje ou AAAA-MM-DD: o do desafio do dia)
-  POST /api/vitoria      {nome, tentativas, tempo_ms, plataforma, sessao, desafio}
+  POST /api/vitoria      {nome, tentativas, tempo_ms, plataforma, sessao, desafio, ciclo}
+                         (ciclo: 1 a 3, o ciclo vencido; sem ele e 1, como no jogo ate a 1.0)
                          (nome com palavrao: 422 {"erro": "nome_proibido"})
   POST /api/evento       {tipo, sala, x, y, tentativa, tempo_ms, plataforma, sessao}
   GET  /api/estatisticas
@@ -122,17 +123,20 @@ MIGRACOES = [
     ("opinioes", "versao", "ALTER TABLE opinioes ADD COLUMN versao TEXT"),
     ("vitorias", "desafio", "ALTER TABLE vitorias ADD COLUMN desafio TEXT NOT NULL DEFAULT ''"),
     ("eventos", "versao", "ALTER TABLE eventos ADD COLUMN versao TEXT"),
+    ("vitorias", "ciclo", "ALTER TABLE vitorias ADD COLUMN ciclo INTEGER NOT NULL DEFAULT 1"),
 ]
+# ciclos depois do Trono (#139): vencer o Ciclo 2 ou 3 manda outra vitoria, com o mesmo nome
+CICLOS_MAX = 3
 
-# melhor resultado de cada nome (sem diferenciar maiusculas); empate de
-# tentativas decide pelo tempo, depois por quem chegou primeiro. O parametro e o dia do desafio;
+# melhor resultado de cada nome (sem diferenciar maiusculas): quem chegou ao ciclo mais alto vem
+# primeiro; no mesmo ciclo, menos tentativas, depois o tempo, depois quem chegou primeiro. O parametro e o dia do desafio;
 # vazio e o ranking de sempre, e um nao se mistura com o outro
 RANKING_SQL = """
-SELECT nome, tentativas, tempo_ms, plataforma, criado, id FROM (
+SELECT nome, tentativas, tempo_ms, plataforma, criado, ciclo, id FROM (
     SELECT *, ROW_NUMBER() OVER (
-        PARTITION BY lower(nome) ORDER BY tentativas, tempo_ms, id
+        PARTITION BY lower(nome) ORDER BY ciclo DESC, tentativas, tempo_ms, id
     ) AS n FROM vitorias WHERE desafio = ?
-) WHERE n = 1 ORDER BY tentativas, tempo_ms, id
+) WHERE n = 1 ORDER BY ciclo DESC, tentativas, tempo_ms, id
 """
 DIA_OK = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
@@ -266,7 +270,7 @@ def ranking(con, limite, desafio=""):
     linhas = con.execute(RANKING_SQL + " LIMIT ?", (desafio, limite)).fetchall()
     return [
         {"nome": l["nome"], "tentativas": l["tentativas"], "tempo_ms": l["tempo_ms"],
-         "plataforma": l["plataforma"], "criado": l["criado"]}
+         "plataforma": l["plataforma"], "criado": l["criado"], "ciclo": l["ciclo"]}
         for l in linhas
     ]
 
@@ -282,10 +286,11 @@ def registrar_vitoria(con, dados):
         sessao(dados),
         int(time.time()),
         desafio,
+        inteiro(dados, "ciclo", 1, CICLOS_MAX) if "ciclo" in dados else 1,
     )
     cur = con.execute(
-        "INSERT INTO vitorias (nome, tentativas, tempo_ms, plataforma, sessao, criado, desafio)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?)", registro)
+        "INSERT INTO vitorias (nome, tentativas, tempo_ms, plataforma, sessao, criado, desafio, ciclo)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)", registro)
     novo = cur.lastrowid
     melhores = con.execute(RANKING_SQL, (desafio,)).fetchall()
     total = len(melhores)
@@ -387,9 +392,10 @@ def estatisticas(con):
     return {
         "partidas": um("SELECT count(*) FROM eventos WHERE tipo='inicio'"),
         "jogadores": um("SELECT count(DISTINCT sessao) FROM eventos WHERE tipo='inicio'"),
-        "vitorias": um("SELECT count(*) FROM vitorias"),
+        # a vitoria do Ciclo 2 ou 3 e a mesma run de novo: so a do Ciclo 1 conta
+        "vitorias": um("SELECT count(*) FROM vitorias WHERE ciclo = 1"),
         "mortes": um("SELECT count(*) FROM eventos WHERE tipo='morte'"),
-        "media_tentativas_vitoria": um("SELECT round(avg(tentativas), 1) FROM vitorias"),
+        "media_tentativas_vitoria": um("SELECT round(avg(tentativas), 1) FROM vitorias WHERE ciclo = 1"),
         "salas": salas,
     }
 

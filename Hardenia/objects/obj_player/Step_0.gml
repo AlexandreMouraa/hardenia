@@ -140,10 +140,11 @@ if (!venceu && room == sala_final() && instance_number(obj_enemy) == 0) {
     image_index = facing_dir * idle_frames;
     image_alpha = 1;
     window_set_cursor(cr_default);
-    // o ranking e o recorde sao da primeira vitoria; os ciclos depois do Trono ficam fora
-    if (rede_ativa() && global.ciclo == 1) {
+    // cada ciclo vencido vai ao ranking, que poe o ciclo mais alto antes (#143). No Ciclo 2 e 3 o
+    // campo ja vem com o nome da vitoria anterior: e so confirmar. O recorde local e so do Ciclo 1
+    if (rede_ativa()) {
         vitoria_estado = "nome";
-        keyboard_string = "";
+        keyboard_string = (global.ciclo > 1) ? global.ranking_nome : "";
     }
     final_espera = 150;
     musica(snd_musica_final, 3000);
