@@ -64,7 +64,7 @@ if (instance_exists(obj_abertura) || instance_exists(obj_final)) {
 // mapa da proxima fase (obj_mapa): passa sozinho; print na primeira run
 if (instance_exists(obj_mapa)) {
     if (run_atual <= 1 && obj_mapa.tempo == 90) {
-        pedir_print("mapa");
+        pedir_print("mapa", global.ciclo > 1 && obj_mapa.para == 0);
     }
     exit;
 }
@@ -186,7 +186,7 @@ if (room == Room_Menu) {
             if (!usar_horda && !todas_tecnicas && variable_struct_names_count(elites_vistas) < 3) {
                 log("FALHA_elite", "so " + string(variable_struct_names_count(elites_vistas)) + " habilidades apareceram");
             }
-            log("resumo", "runs=" + string(runs_feitas) + " vitorias=" + string(vitorias) + " mortes=" + string(mortes_total) + " golpes_inimigos=" + string(golpes) + " danos=" + string(danos) + " avisos_max=" + string(avisos_max) + " combos=" + string(combos) + " elites=" + string(variable_struct_names_count(elites_vistas)) + (carregar ? " carregados=" + string(carregados) : "") + (usar_especial ? " especiais=" + string(especiais) : "") + (usar_estocada ? " estocadas=" + string(estocadas) : "") + (testar_formas ? " formas=" + string(variable_struct_names_count(formas_vistas)) : "") + (testar_grupo ? " grupo=" + string(grupo_ok) : "") + (usar_toque ? " toque=1" : "") + " tecnicas=" + string(variable_struct_names_count(global.tecnica_usos)) + " furia=" + string(global.giros_furiosos) + " duelos=" + string(duelos_vencidos) + " ondas=" + string(global.ondas_feitas) + " armas=" + string(variable_struct_names_count(armas_usadas)) + ((arma_forcada != "") ? " arma=" + arma_forcada : ""));
+            log("resumo", "runs=" + string(runs_feitas) + " vitorias=" + string(vitorias) + " mortes=" + string(mortes_total) + " golpes_inimigos=" + string(golpes) + " danos=" + string(danos) + " avisos_max=" + string(avisos_max) + " combos=" + string(combos) + " elites=" + string(variable_struct_names_count(elites_vistas)) + (carregar ? " carregados=" + string(carregados) : "") + (usar_especial ? " especiais=" + string(especiais) : "") + (usar_estocada ? " estocadas=" + string(estocadas) : "") + (testar_formas ? " formas=" + string(variable_struct_names_count(formas_vistas)) : "") + (testar_grupo ? " grupo=" + string(grupo_ok) : "") + (usar_toque ? " toque=1" : "") + " tecnicas=" + string(variable_struct_names_count(global.tecnica_usos)) + " furia=" + string(global.giros_furiosos) + " duelos=" + string(duelos_vencidos) + " ondas=" + string(global.ondas_feitas) + " armas=" + string(variable_struct_names_count(armas_usadas)) + ((arma_forcada != "") ? " arma=" + arma_forcada : "") + (testar_ciclos ? " ciclos=" + string(ciclos_vencidos) : ""));
             encerrar(0);
             exit;
         }
@@ -198,7 +198,8 @@ if (room == Room_Menu) {
             } else if (other.usar_desafio) {
                 acionar("desafio");
             } else {
-                event_perform(ev_keypress, vk_enter);
+                // A mesma acao do Enter, sem aceitar entrada real durante o teste (#136).
+                comecar();
             }
         }
     }
@@ -413,6 +414,11 @@ if (_p.is_dead) {
         if (mortes_total <= 6) {
             pedir_print("morte");
         }
+        // no Ciclo 2 em diante morrer encerra a jornada: o jogo volta ao menu sozinho
+        if (global.ciclo > 1) {
+            runs_feitas += 1;
+            log("run_fim", "morreu no ciclo " + string(global.ciclo) + " tentativas=" + string(global.tentativas));
+        }
         if (mortes_run >= 25) {
             log("FALHA_desistiu", "25 mortes na mesma run");
             terminar_run("desistiu");
@@ -428,27 +434,45 @@ if (_p.venceu) {
         exit;
     }
     espera += 1;
+    // a opcao da tela de vitoria: com -ciclos segue do Ciclo 1 para o 2; senao, o menu
+    var _segue = testar_ciclos && global.ciclo == 1;
+    _p.vitoria_opcao = _segue ? 0 : array_length(_p.vitoria_opcoes()) - 1;
     if (espera == 30) {
-        vitorias += 1;
-        log("vitoria", "tentativas=" + string(global.tentativas));
-        if (vitorias <= 2) {
-            pedir_print("vitoria");
+        // vitorias conta runs (o autotest.ps1 espera vitorias=runs); os ciclos vencidos vao a parte
+        if (global.ciclo > 1) {
+            ciclos_vencidos += 1;
+        } else {
+            vitorias += 1;
+        }
+        log("vitoria", "tentativas=" + string(global.tentativas) + (global.ciclo > 1 ? " ciclo=" + string(global.ciclo) : ""));
+        // a tela de vitoria tem a escolha do ciclo: sai sempre, mesmo depois do limite de prints
+        if (vitorias + ciclos_vencidos <= 2) {
+            pedir_print("vitoria", true);
         }
     }
-    // com rede (-api) a vitoria pede nome: digita antes do primeiro Enter
-    if (espera == 40 && _p.vitoria_estado == "nome") {
+    // com rede (-api) a vitoria pede nome: digita antes do primeiro Enter. No Ciclo 2 em diante o
+    // campo tem de vir com o nome da vitoria anterior (#143): o robo nao digita, so confere
+    if (espera == 40 && _p.vitoria_estado == "nome" && global.ciclo == 1) {
         keyboard_string = nome_robo;
     }
-    if (espera == 60) {
+    // confere logo antes do Enter (60), quando o texto do final ja saiu e o campo ja abriu
+    if (espera == 59 && _p.vitoria_estado == "nome" && global.ciclo > 1 && _p.vitoria_nome != nome_robo) {
+        log("FALHA_nome_ciclo", "o campo veio com '" + _p.vitoria_nome + "'");
+    }
+    if (espera == 60 && _segue) {
+        log("ciclo", "segue para o ciclo " + string(global.ciclo + 1));
+        bot_enter = true;
+    } else if (espera == 60) {
         runs_feitas += 1;
-        log("run_fim", "vitoria tentativas=" + string(global.tentativas));
+        log("run_fim", "vitoria tentativas=" + string(global.tentativas) + (global.ciclo > 1 ? " ciclo=" + string(global.ciclo) : ""));
         bot_enter = true;
     }
     // ranking: Enter de novo a cada segundo ate voltar ao menu (espera a resposta)
     if (espera > 60 && espera mod 60 == 0) {
         log("ranking", _p.vitoria_estado + " posicao=" + string(_p.vitoria_posicao) + "/" + string(_p.vitoria_total) + " top=" + json_stringify(_p.vitoria_ranking));
         if (espera == 120 && vitorias <= 2) {
-            pedir_print("vitoria_ranking");
+            // o ranking com o ciclo (#143) sai sempre, mesmo depois do limite de prints
+            pedir_print("vitoria_ranking", global.ciclo > 1);
         }
         if (espera >= 180) {
             bot_enter = true;
@@ -457,8 +481,11 @@ if (_p.venceu) {
     exit;
 }
 
-if (tempo_sala > 60 * 150 && room != Room_Horda) {
-    log("FALHA_timeout_sala", "150s sem sair da sala");
+// no Ciclo 2 em diante os inimigos aguentam mais: as Catacumbas (3 ondas de 12 e o Caido) passam
+// de 150 s por pouco (issue #139). O Ciclo 1 fica com o limite de sempre
+var _limite_sala = (global.ciclo > 1) ? 225 : 150;
+if (tempo_sala > 60 * _limite_sala && room != Room_Horda) {
+    log("FALHA_timeout_sala", string(_limite_sala) + "s sem sair da sala");
     pedir_print("timeout");
     terminar_run("timeout");
     exit;

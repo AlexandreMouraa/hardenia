@@ -106,6 +106,9 @@ grupo_chegou = false;
 usar_horda = false;
 // -desafio: joga o desafio do dia (com -api, testa o ranking dele)
 usar_desafio = false;
+// -ciclos: venceu o Trono, segue para o Ciclo 2 (issue #139); sem ela, volta ao menu como antes
+testar_ciclos = false;
+ciclos_vencidos = 0;
 // -toque: joga pelos controles de toque, com dedos de mentira (scr_toque), e reprova se o
 // direcional nao andar para onde o robo mandou
 usar_toque = false;
@@ -162,6 +165,9 @@ for (var _i = 1; _i <= parameter_count(); _i++) {
     if (parameter_string(_i) == "-desafio") {
         usar_desafio = true;
     }
+    if (parameter_string(_i) == "-ciclos") {
+        testar_ciclos = true;
+    }
 }
 for (var _i = 1; _i < parameter_count(); _i++) {
     if (parameter_string(_i) == "-runs") {
@@ -215,8 +221,8 @@ log = function(_evento, _detalhe) {
 print_pendente = "";
 prints_feitos = 0;
 prints_max = 80;
-pedir_print = function(_nome) {
-    if (prints_feitos < prints_max && print_pendente == "") {
+pedir_print = function(_nome, _sempre = false) {
+    if ((_sempre || prints_feitos < prints_max) && print_pendente == "") {
         print_pendente = _nome;
     }
 };
@@ -300,7 +306,7 @@ testar_cura_inimiga = function() {
 
 // Entrada do robo. Teclas simuladas (keyboard_key_press) nao funcionam com a
 // janela sem foco, entao: movimento, dash e Enter da vitoria o obj_player le
-// destas variaveis; ataque, pausa e Enter do menu sao os proprios eventos de
+// destas variaveis; ataque e pausa sao os proprios eventos de
 // tecla, chamados com event_perform. O clique (-mouse) tambem e variavel
 bot_h = 0;
 bot_v = 0;

@@ -150,12 +150,13 @@
     <li>De mouse, o cursor não mira: o golpe vai sozinho no inimigo mais perto. Só o clique importa.</li>
     <li>O defensor segura um escudo na frente: ataque pelo lado ou por trás. O curandeiro cura os outros, e um golpe interrompe a cura, então derrube-o antes.</li>
     <li>O Rei Morto muda a cada terço da vida. Nas colunas do Trono as linhas dele param, e as bombas não.</li>
+    <li>Venceu o Trono? Siga para o Ciclo 2: as mesmas fases, mais duras, com tudo o que você aprendeu. Cada ciclo vencido vale no ranking, e quem vai mais longe fica na frente. Morrer lá encerra a jornada, mas a vitória anterior já está no ranking.</li>
     <li>Elites têm um anel no chão. O azul tem escudo e só cai com golpe carregado, especial, estocada ou qualquer golpe de machado; o laranja explode ao morrer; o verde chama reforços, então mate-o primeiro.</li>
     <li>Ao morrer, a run recomeça e o contador de tentativas sobe. Derrote O Trono para ver quantas você precisou.</li>
   </ul>
 
   <h2>Créditos</h2>
-  <p>Equipe: Alexandre Moura, Gabriel (Woooly), William, Cristielly e Rodrigo Geraldino.</p>
+  <p>Equipe: Alexandre Moura, William, Cristielly e Rodrigo Geraldino.</p>
   <p>Músicas de área, duelo, chefe e final: "Ossuary 1 - A Beginning", "Gathering Darkness", "Ossuary 6 - Air", "Unholy Knight", "Five Armies" e "Lost Time", de Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), sob licença <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons: By Attribution 4.0</a>. No jogo elas estão cortadas e em loop.</p>
   <p>Fontes <a href="https://github.com/Omnibus-Type/Grenze">Grenze</a> e <a href="https://github.com/Omnibus-Type/Grenze-Gotisch">Grenze Gotisch</a>, de Omnibus-Type (SIL OFL 1.1).</p>
   <p>Sons de <a href="https://kenney.nl/">Kenney</a> (CC0). Herói, arqueiro, conjurador, chefe e horda feitos com peças do <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator">Universal LPC Spritesheet Character Generator</a>, sob CC-BY-SA 3.0: bluecarrot16, Napsio, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike), Pierre Vigier (pvigier), Luke Mehl, DarkwallLKE, Charles Sanchez (CharlesGabriel), Benjamin K. Smith (BenCreating), Sander Frenken (castelonia), Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Nila122, Mandi Paugh e os artistas do DCSS.</p>
@@ -218,7 +219,7 @@
         var linha = corpo.insertRow();
         if (i === 0) linha.className = "ouro";
         celula(linha, (i + 1) + "º");
-        celula(linha, j.nome);
+        celula(linha, j.nome + (j.ciclo > 1 ? " · Ciclo " + j.ciclo : ""));
         celula(linha, j.tentativas + (j.tentativas === 1 ? " tentativa" : " tentativas"), "dir");
         celula(linha, tempo(j.tempo_ms), "dir");
       });
@@ -239,7 +240,7 @@
         var linha = corpo.insertRow();
         if (i === 0) linha.className = "ouro";
         celula(linha, (i + 1) + "º");
-        celula(linha, j.nome);
+        celula(linha, j.nome + (j.ciclo > 1 ? " · Ciclo " + j.ciclo : ""));
         celula(linha, j.tentativas + (j.tentativas === 1 ? " tentativa" : " tentativas"), "dir");
         celula(linha, tempo(j.tempo_ms), "dir");
       });

@@ -3,7 +3,7 @@
 
 // versao mostrada no menu (bug reportado diz em qual versao foi). Ao lancar
 // uma nova, trocar aqui e em deploy/VERSAO, e registrar no site (novidades)
-#macro VERSAO_JOGO "1.0"
+#macro VERSAO_JOGO "1.1"
 
 // no navegador a API fica no mesmo site; o build de Windows usa o endereco
 // publico. -api <url> troca o endereco (teste local) e liga a rede no robo
@@ -23,6 +23,8 @@ global.sessao = md5_string_utf8(string(date_current_datetime()) + "|" + string(g
 
 // tempo da run em frames: pausa nao conta, e frame e o mesmo em PC lento ou rapido
 global.run_frames = 0;
+// ultimo nome mandado ao ranking: vencer o Ciclo 2 ou 3 ja abre o campo com ele
+global.ranking_nome = "";
 
 // o robo de teste (-autotest) nao suja o ranking, a nao ser com -api
 function rede_ativa() {
@@ -43,6 +45,10 @@ function rede_post(_rota, _dados) {
 function rede_evento(_tipo, _dados = undefined) {
     // sala de teste nao entra nas estatisticas
     if (room != Room_Menu && mapa_indice(room) < 0) {
+        return -1;
+    }
+    // os ciclos depois do Trono ficam fora: as estatisticas do site sao das fases como elas sao
+    if (global.ciclo > 1) {
         return -1;
     }
     if (is_undefined(_dados)) {

@@ -113,6 +113,11 @@ if (global.hitstop > 0) {
 if (is_dead) {
     death_timer -= 1;
     if (death_timer <= 0) {
+        // nos ciclos depois do Trono a vitoria ja foi contada: morrer encerra a jornada
+        if (global.ciclo > 1) {
+            room_goto(Room_Menu);
+            exit;
+        }
         // a morte recomeca a run. Fora do caminho (sala de teste) recomeca a sala
         global.tentativas += 1;
         run_zerar();
@@ -135,13 +140,19 @@ if (!venceu && room == sala_final() && instance_number(obj_enemy) == 0) {
     image_index = facing_dir * idle_frames;
     image_alpha = 1;
     window_set_cursor(cr_default);
+    // cada ciclo vencido vai ao ranking, que poe o ciclo mais alto antes (#143). No Ciclo 2 e 3 o
+    // campo ja vem com o nome da vitoria anterior: e so confirmar. O recorde local e so do Ciclo 1
     if (rede_ativa()) {
         vitoria_estado = "nome";
         keyboard_string = "";
+        vitoria_nome_preencher = (global.ciclo > 1);
     }
     final_espera = 150;
     musica(snd_musica_final, 3000);
-    salvo_vitoria(global.tentativas, frames_para_ms(global.run_frames));
+    sfx(snd_vitoria, 3, false, 0.8);
+    if (global.ciclo == 1) {
+        salvo_vitoria(global.tentativas, frames_para_ms(global.run_frames));
+    }
 }
 
 // leva acabou e ainda ha ondas nesta sala (scr_variacao): um respiro e vem a proxima
@@ -181,6 +192,12 @@ if (!sala_limpa_enviada && instance_number(obj_enemy) == 0 && !onda_pendente() &
     }
 }
 
+// o portao abriu (sala limpa, Caido vencido e bau aberto): som de pedra arrastando (#97)
+if (sala_limpa_enviada && !portao_tocou && room != sala_final() && portao_aberto()) {
+    portao_tocou = true;
+    sfx(snd_portao_abrir, 1, false, 0.8);
+}
+
 var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
 var _v = (keyboard_check(vk_down) || keyboard_check(ord("S"))) - (keyboard_check(vk_up) || keyboard_check(ord("W")));
 var _enter_apertado = keyboard_check_pressed(vk_enter) || pad_confirma();
@@ -218,6 +235,11 @@ if (venceu) {
         exit;
     }
     if (vitoria_estado == "nome") {
+        // so aqui, depois do texto do final: o obj_final limpa o keyboard_string ao sair
+        if (vitoria_nome_preencher) {
+            vitoria_nome_preencher = false;
+            keyboard_string = global.ranking_nome;
+        }
         vitoria_nome = nome_filtrado(keyboard_string);
         keyboard_string = vitoria_nome;
         if (global.toque_ativo) {
@@ -226,7 +248,7 @@ if (venceu) {
             if (pedido_nome < 0 && toque_tap_em(_botoes_nome.escrever)) {
                 pedido_nome = get_string_async("Seu nome para o ranking", vitoria_nome);
             } else if (pedido_nome < 0 && toque_tap_em(_botoes_nome.pular)) {
-                room_goto(Room_Menu);
+                vitoria_estado = "fim";
             }
         } else if (pedido_nome < 0 && pad_novo(gp_face4)) {
             // com controle: Y abre o teclado do sistema; A com o nome vazio pula o ranking
@@ -240,8 +262,9 @@ if (venceu) {
         if (vitoria_espera > game_get_speed(gamespeed_fps) * 10) {
             vitoria_estado = "falhou";
         }
-    } else if (_enter_apertado) {
-        room_goto(Room_Menu);
+    } else {
+        // seguir para o proximo ciclo ou voltar ao menu (Create, vitoria_escolher)
+        vitoria_escolher();
     }
     exit;
 }
@@ -415,6 +438,7 @@ if (dash_buffer > 0 && !is_dashing && dash_charges > 0) {
         global.lento = max(global.lento, 36);
         fx_onda(x, y, 130, global.caidos.sentinela.cor);
         som(snd_escudo, 1.2);
+        sfx(snd_ultimo_instante, 2, false, 0.9);
         tecnica_contar("ultimo_instante");
     }
 }
@@ -502,6 +526,7 @@ if (is_dashing) {
                 _e.corte_dash = dash_contador;
                 golpe_acertar(_e, 1, 6, false, false);
                 tecnica_contar("passo_cortante");
+                som(snd_passo_cortante, 0.8);
             }
         }
         ds_list_destroy(_cortados);
